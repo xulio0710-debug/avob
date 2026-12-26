@@ -1,0 +1,20 @@
+name: ABOV VST3 Windows
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ordenar carpetas
+        run: |
+          New-Item -ItemType Directory -Force Source, Assets, Tests
+          Move-Item Processor.cpp, Processor.h, Editor.cpp Source
+          Move-Item sprites.png, Rajdhani-Bold.ttf Assets
+          Move-Item Test.cpp Tests
+      - run: cmake -B build
+      - run: cmake --build build --config Release --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ABOV-VST3-Windows
+          path: build/Abov_artefacts/Release/VST3
+      - run: build\AbovTest_artefacts\Release\AbovTest.exe
